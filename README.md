@@ -5,20 +5,27 @@ Web app to locate technical interventions and let nearby technicians take them o
 - `geoAssist-back/`  Node.js + Express + Mongoose REST API
 - `geoAssist-front/` React + React Router + Leaflet
 
-## Quick start
+## Quick start (Docker, nothing else to install)
+
+Requirement: [Docker Desktop](https://www.docker.com/products/docker-desktop/) (Windows / macOS) or Docker Engine + Compose (Linux).
+
 ```bash
-# 1. MongoDB must be running locally (or set MONGO_URI to an Atlas URI)
+docker compose up --build
+```
 
-# 2. Back-end
-cd geoAssist-back
-npm install
-cp .env.example .env     # then edit JWT_SECRET
-npm run seed             # (to be implemented)
-npm run dev              # http://localhost:5000/api/health
+| Service  | URL                              |
+|----------|----------------------------------|
+| Front    | http://localhost:5173            |
+| API      | http://localhost:5000/api/health |
+| MongoDB  | mongodb://localhost:27017        |
 
-# 3. Front-end
-cd ../geoAssist-front
-npm install
-cp .env.example .env
-npm run dev              # http://localhost:5173
+Useful commands:
+```bash
+docker compose up -d                       # run in background
+docker compose logs -f back                # follow API logs
+docker compose exec back npm run seed      # load the initial dataset
+docker compose exec back npm test          # run unit tests
+docker compose exec back npm install <pkg> # add a back-end dependency
+docker compose down                        # stop (data is kept)
+docker compose down -v                     # stop and delete the database
 ```

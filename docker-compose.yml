@@ -1,0 +1,50 @@
+services:
+  mongo:
+    image: mongo:7
+    container_name: geoassist-mongo
+    restart: unless-stopped
+    ports:
+      - "27017:27017"          # optional: lets you open MongoDB Compass on localhost:27017
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  back:
+    build: ./geoAssist-back
+    container_name: geoassist-back
+    restart: unless-stopped
+    ports:
+      - "5000:5000"
+    environment:
+      PORT: 5000
+      MONGO_URI: mongodb://mongo:27017/geoassist
+      JWT_SECRET: ${JWT_SECRET:-dev_secret_change_me}
+      JWT_EXPIRES_IN: 1d
+      CLIENT_URL: http://localhost:5173
+    volumes:
+      - ./geoAssist-back:/app           # live code reload
+      - /app/node_modules               # keep the container's own node_modules
+    depends_on:
+      mongo:
+        condition: service_healthy
+
+  front:
+    build: ./geoAssist-front
+    container_name: geoassist-front
+    restart: unless-stopped
+    ports:
+      - "5173:5173"
+    environment:
+      VITE_API_URL: http://localhost:5000/api   # called by the browser, so localhost
+    volumes:
+      - ./geoAssist-front:/app
+      - /app/node_modules
+    depends_on:
+      - back
+
+volumes:
+  mongo-data:
