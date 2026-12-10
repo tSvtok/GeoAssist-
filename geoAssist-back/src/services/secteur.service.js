@@ -6,9 +6,9 @@ const list = ({ actif } = {}) => {
   return Secteur.find(filter).sort({ code: 1 });
 };
 
-/**
- * Returns the secteur if it exists AND is active, otherwise 400.
- * Reused by site.service and intervention.service (DRY).
+/*
+  Returns the secteur if it exists AND is active, otherwise 400
+  Reused by site.service and intervention.service (DRY)
  */
 async function assertActive(secteurId) {
   const secteur = await Secteur.findById(secteurId);

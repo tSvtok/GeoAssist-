@@ -7,7 +7,7 @@ const sameCoordinates = (a, b) => a.coordinates[0] === b.coordinates[0] && a.coo
 
 const hasInterventions = (siteId) => Intervention.exists({ site: siteId });
 
-/** Sites of the connected client, with a `verrouille` flag (secteur + point frozen). */
+/* Sites of the connected client with a `verrouille` flag (secteur + point frozen). */
 async function listForClient(clientId) {
   const sites = await Site.find({ client: clientId }).populate('secteur', 'code libelle actif').sort({ nom: 1 }).lean();
 
@@ -17,7 +17,7 @@ async function listForClient(clientId) {
   return sites.map((s) => ({ ...s, verrouille: lockedIds.has(String(s._id)) }));
 }
 
-/** The owner always comes from the session, never from the request body. */
+/* The owner always comes from the session, never from the request body */
 async function create(clientId, { nom, adresse, secteur, location }) {
   await secteurService.assertActive(secteur);
   return Site.create({ nom, adresse, secteur, location, client: clientId });
