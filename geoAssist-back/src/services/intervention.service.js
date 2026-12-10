@@ -2,8 +2,10 @@ const Intervention = require('../models/Intervention.model');
 const Site = require('../models/Site.model');
 const AppError = require('../utils/AppError');
 const ROLES = require('../constants/roles');
-const { STATUTS } = require('../constants/statuts');
+const { STATUTS, STATUT_API_MAP } = require('../constants/statuts');
 const secteurService = require('./secteur.service');
+const technicienService = require('./technicien.service');
+const { geoWithinRadius } = require('../utils/geo');
 
 const idOf = (ref) => String(ref && ref._id ? ref._id : ref);
 
@@ -87,4 +89,81 @@ async function addNote(user, id, texte) {
   return updated.notes[updated.notes.length - 1];
 }
 
-module.exports = { create, list, getDetail, addNote };
+/**
+ * A technician takes an open request.
+ * The server re-checks eligibility, radius and status. The status + radius conditions and the
+ * update (statut, technicien, history entry) happen in ONE atomic write, so only one concurrent
+ * request can succeed. The unique partial index (1 active mission per technician) is the last guard.
+ */
+async function prendreEnCharge(user, id, rayonKm) {
+  await technicienService.assertEligible(user);
+
+  let updated;
+  try {
+    updated = await Intervention.findOneAndUpdate(
+      {
+        _id: id,
+        statut: STATUTS.A_PRENDRE_EN_CHARGE,
+        location: geoWithinRadius([...user.location.coordinates], rayonKm),
+      },
+      {
+        $set: { statut: STATUTS.AFFECTEE, technicien: user._id },
+        $push: { historique: { statut: STATUTS.AFFECTEE, acteur: user._id, date: new Date() } },
+      },
+      { returnDocument: 'after', runValidators: true }
+    );
+  } catch (err) {
+    if (err.code === 11000) throw AppError.conflict('You already have an active mission');
+    throw err;
+  }
+
+  if (!updated) {
+    // nothing matched: find out why, to answer precisely
+    const current = await Intervention.findById(id).select('statut');
+    if (!current) throw AppError.notFound('Intervention not found');
+    if (current.statut !== STATUTS.A_PRENDRE_EN_CHARGE) throw AppError.conflict('This intervention has already been taken');
+    throw AppError.conflict('This intervention is outside your search radius');
+  }
+
+  return updated.populate(DETAIL_POPULATE);
+}
+
+// target status -> status the intervention must currently have
+const TRANSITIONS = {
+  [STATUTS.EN_COURS]: STATUTS.AFFECTEE,   // start: AFFECTEE -> EN_COURS
+  [STATUTS.TERMINEE]: STATUTS.EN_COURS,   // close: EN_COURS -> TERMINEE (never straight from AFFECTEE)
+};
+
+/**
+ * The assigned technician starts then closes his mission.
+ * Closing stores clotureLe and frees the technician (a TERMINEE mission is no longer "active").
+ * Status, closing date and history entry are written in the SAME atomic update.
+ */
+async function changerStatut(user, id, cibleApi) {
+  const cible = STATUT_API_MAP[cibleApi];
+  const requis = TRANSITIONS[cible];
+
+  const current = await Intervention.findById(id).select('technicien statut');
+  if (!current) throw AppError.notFound('Intervention not found');
+  if (!current.technicien || idOf(current.technicien) !== idOf(user._id)) {
+    throw AppError.forbidden('Only the assigned technician can change the status');
+  }
+  if (current.statut !== requis) {
+    throw AppError.conflict(`Invalid transition: ${current.statut} -> ${cible}`);
+  }
+
+  const now = new Date();
+  const set = { statut: cible };
+  if (cible === STATUTS.TERMINEE) set.clotureLe = now;
+
+  const updated = await Intervention.findOneAndUpdate(
+    { _id: id, technicien: user._id, statut: requis },       // re-checked atomically (no double transition)
+    { $set: set, $push: { historique: { statut: cible, acteur: user._id, date: now } } },
+    { returnDocument: 'after', runValidators: true }
+  );
+  if (!updated) throw AppError.conflict('The status has just changed, please retry');
+
+  return updated.populate(DETAIL_POPULATE);
+}
+
+module.exports = { create, list, getDetail, addNote, prendreEnCharge, changerStatut };
