@@ -16,10 +16,10 @@ const minutes = (date, n) => new Date(date.getTime() + n * 60 * 1000);
 const daysAgo = (n, now) => new Date(now.getTime() - n * 24 * 60 * 60 * 1000);
 
 function buildSeedData(now = new Date()) {
-  /* ---------------- Secteurs (3, one inactive) ---------------- */
+  /* ---------------- Secteurs (3 active) ---------------- */
   const centre = { _id: id(), code: 'CASA-CENTRE', libelle: 'Casablanca Centre', actif: true };
   const nord = { _id: id(), code: 'CASA-NORD', libelle: 'Casablanca Nord / Mohammedia', actif: true };
-  const sud = { _id: id(), code: 'CASA-SUD', libelle: 'Casablanca Sud (désactivé)', actif: false };
+  const sud = { _id: id(), code: 'CASA-SUD', libelle: 'Casablanca Sud', actif: true };
   const secteurs = [centre, nord, sud];
 
   /* ---------------- Users ---------------- */
