@@ -19,6 +19,10 @@ docker compose up --build
 | API      | http://localhost:5000/api/health |
 | MongoDB  | mongodb://localhost:27017        |
 
+## Sector boundaries
+
+`geoAssist-back/src/data/secteurs.geojson` is the source for sector map boundaries. Regenerate it with `cd geoAssist-back && npm run generate:secteurs`; this downloads the configured arrondissement/commune boundaries and writes one merged `Polygon` or `MultiPolygon` per sector. Coordinates use GeoJSON order `[longitude, latitude]`, and each polygon ring must be closed. Source attribution is kept in each feature's properties. A `null` geometry intentionally disables map and API point-in-sector checks for that sector until a real boundary is generated.
+
 Useful commands:
 ```bash
 docker compose up -d                       # run in background
