@@ -8,4 +8,4 @@ COPY . .
 
 EXPOSE 5000
 # -L = polling, needed for file watching on Docker bind mounts
-CMD ["npx", "nodemon", "-L", "src/server.js"]
+CMD ["npx", "nodemon", "-L", "--ext", "js,mjs,cjs,json,geojson", "src/server.js"]
