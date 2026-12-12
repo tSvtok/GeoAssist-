@@ -1,8 +1,8 @@
 const Intervention = require('../models/Intervention.model');
 const Site = require('../models/Site.model');
 const Secteur = require('../models/Secteur.model');
+const AppError = require('../utils/AppError');
 const { STATUTS } = require('../constants/statuts');
-const technicienService = require('./technicien.service');
 
 const MAX_RESULTS = 5;
 
@@ -36,15 +36,17 @@ function buildPipeline(coordinates, rayonKm) {
         titre: 1,
         site: '$siteDoc.nom',
         secteur: { code: '$secteurDoc.code', libelle: '$secteurDoc.libelle' },
+        location: 1,
+        statut: 1,
         distanceKm: { $round: ['$distanceKm', 2] },
       },
     },
   ];
 }
 
-/** Open requests near the technician's LAST position (eligibility required). */
+/** Open requests near the technician's last position; availability is checked when accepting. */
 async function findNearby(user, rayonKm) {
-  await technicienService.assertEligible(user);
+  if (!user.location?.coordinates) throw AppError.forbidden('You must record your position first');
   const coordinates = [...user.location.coordinates];
   return Intervention.aggregate(buildPipeline(coordinates, rayonKm));
 }

@@ -20,6 +20,7 @@ async function listForClient(clientId) {
 /* The owner always comes from the session, never from the request body */
 async function create(clientId, { nom, adresse, secteur, location }) {
   await secteurService.assertActive(secteur);
+  await secteurService.assertLocationInSector(secteur, location);
   return Site.create({ nom, adresse, secteur, location, client: clientId });
 }
 
@@ -37,6 +38,10 @@ async function update(clientId, siteId, changes) {
     }
     if (secteurChanges) await secteurService.assertActive(changes.secteur);
   }
+  await secteurService.assertLocationInSector(
+    changes.secteur !== undefined ? changes.secteur : site.secteur,
+    changes.location !== undefined ? changes.location : site.location
+  );
 
   // nom / adresse are always editable
   ['nom', 'adresse'].forEach((f) => changes[f] !== undefined && (site[f] = changes[f]));
