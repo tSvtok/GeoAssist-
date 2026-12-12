@@ -61,11 +61,33 @@ const schemas = {
   },
   Secteur: {
     type: 'object',
+    description: '`geometry` comes from `src/data/secteurs.geojson`; it is null until real boundaries are supplied.',
     properties: {
       _id: ref('ObjectId'),
       code: { type: 'string', example: 'CASA-CENTRE', description: 'Unique, trimmed, upper-case' },
       libelle: { type: 'string', example: 'Casablanca Centre' },
       actif: { type: 'boolean' },
+      geometry: {
+        nullable: true,
+        oneOf: [
+          {
+            type: 'object',
+            required: ['type', 'coordinates'],
+            properties: {
+              type: { type: 'string', enum: ['Polygon'] },
+              coordinates: { type: 'array', items: { type: 'array', items: { type: 'array', items: { type: 'number' } } } },
+            },
+          },
+          {
+            type: 'object',
+            required: ['type', 'coordinates'],
+            properties: {
+              type: { type: 'string', enum: ['MultiPolygon'] },
+              coordinates: { type: 'array', items: { type: 'array', items: { type: 'array', items: { type: 'array', items: { type: 'number' } } } } },
+            },
+          },
+        ],
+      },
       createdAt: dateTime,
       updatedAt: dateTime,
     },
@@ -149,6 +171,16 @@ const schemas = {
       clotureLe: nullableDateTime,
     },
   },
+  InterventionMapItem: {
+    type: 'object',
+    description: 'Minimal map marker data visible to technicians.',
+    properties: {
+      _id: ref('ObjectId'),
+      titre: { type: 'string' },
+      statut: ref('Statut'),
+      location: ref('Point'),
+    },
+  },
   InterventionDetail: {
     type: 'object',
     description: 'Detail view with the full journal (notes and status history).',
@@ -176,6 +208,7 @@ const schemas = {
       titre: { type: 'string', example: 'Climatisation en panne' },
       site: { type: 'string', description: 'Site name', example: 'Siège Maarif' },
       secteur: { type: 'object', properties: { code: { type: 'string' }, libelle: { type: 'string' } } },
+      statut: ref('Statut'),
       distanceKm: { type: 'number', example: 4.48, description: 'Distance in km, rounded to 2 decimals' },
     },
   },

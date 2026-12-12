@@ -14,7 +14,7 @@ module.exports = {
     post: {
       tags: ['Sites'],
       summary: 'Create a site',
-      description: '**Role: CLIENT.** The owner comes from the JWT. Rejects an unknown or inactive secteur and an invalid GeoJSON point (400).',
+      description: '**Role: CLIENT.** The owner comes from the JWT. Rejects an unknown or inactive secteur and an invalid GeoJSON point (400). If the selected secteur has a geometry in `secteurs.geojson`, the location must be inside that boundary.',
       requestBody: requestBody('SiteCreateRequest', {
         nom: 'Annexe Anfa',
         adresse: 'Bd d\'Anfa, Casablanca',
@@ -33,7 +33,7 @@ module.exports = {
       summary: 'Update a site',
       description:
         '**Role: CLIENT (owner only).** `nom` and `adresse` can always change. Changing `secteur` or `location` returns **409** once the site has an intervention. ' +
-        'Another client\'s site returns 403.',
+        'When a sector boundary is present, the resulting location must fall inside the resulting sector. Another client\'s site returns 403.',
       parameters: [param('IdPath')],
       requestBody: requestBody('SiteUpdateRequest'),
       responses: {

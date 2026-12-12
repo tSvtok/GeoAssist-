@@ -15,7 +15,7 @@ module.exports = {
     },
   },
   '/auth/me': {
-    get: {
+    get: { 
       tags: ['Auth'],
       summary: 'Current user',
       description: 'Profile of the connected user (loaded from the database on every request).',

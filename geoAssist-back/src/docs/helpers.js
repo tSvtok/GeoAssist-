@@ -1,4 +1,4 @@
-/** Small builders so the path files stay short and DRY. */
+// Small builders so the path files stay short and DRY. 
 const ref = (name) => ({ $ref: `#/components/schemas/${name}` });
 const param = (name) => ({ $ref: `#/components/parameters/${name}` });
 const json = (schema) => ({ 'application/json': { schema } });
