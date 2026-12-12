@@ -3,13 +3,12 @@ const Secteur = require('../models/Secteur.model');
 const AppError = require('../utils/AppError');
 const { STATUTS } = require('../constants/statuts');
 
-const DAY_MS = 24 * 60 * 60 * 1000;
 const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
 
 /** "fin" given as a plain date (YYYY-MM-DD) includes the whole day. */
 function toPeriod(debut, fin) {
-  const start = new Date(debut);
-  const end = DATE_ONLY.test(fin) ? new Date(new Date(fin).getTime() + DAY_MS - 1) : new Date(fin);
+  const start = DATE_ONLY.test(debut) ? new Date(`${debut}T00:00:00.000Z`) : new Date(debut);
+  const end = DATE_ONLY.test(fin) ? new Date(`${fin}T23:59:59.999Z`) : new Date(fin);
   if (end < start) throw AppError.badRequest('"fin" must not be before "debut"');
   return { start, end };
 }
