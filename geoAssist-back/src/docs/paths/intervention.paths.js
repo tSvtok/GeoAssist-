@@ -31,13 +31,24 @@ module.exports = {
       tags: ['Proximity'],
       summary: 'Open requests near me',
       description:
-        '**Role: TECHNICIEN, eligible** (available + position recorded + no active mission, otherwise 403). ' +
+        '**Role: TECHNICIEN.** A recorded position is required. Availability and active mission are checked when accepting, not when listing. ' +
         'Uses a `$geoNear` aggregation (first stage, `2dsphere` index) from the technician\'s **last recorded position**. ' +
         'Only `A_PRENDRE_EN_CHARGE` requests, sorted by distance, **5 results maximum**.',
       parameters: [param('RayonQuery')],
       responses: {
         ...response('Closest open requests (empty array if none)', { type: 'array', items: ref('ProcheResult') }),
         ...errors(400, 401, 403),
+      },
+    },
+  },
+  '/interventions/carte': {
+    get: {
+      tags: ['Interventions'],
+      summary: 'Intervention markers for technician map',
+      description: '**Role: TECHNICIEN.** Returns only IDs, titles, statuses and locations for map markers; no client details or journal.',
+      responses: {
+        ...response('Intervention map markers', { type: 'array', items: ref('InterventionMapItem') }),
+        ...errors(401, 403),
       },
     },
   },

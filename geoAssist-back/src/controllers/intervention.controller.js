@@ -10,6 +10,10 @@ exports.list = async (req, res) => {
   res.status(200).json(await interventionService.list(req.user, req.validated.query));
 };
 
+exports.carte = async (req, res) => {
+  res.status(200).json(await interventionService.listForTechnicianMap());
+};
+
 exports.getDetail = async (req, res) => {
   res.status(200).json(await interventionService.getDetail(req.user, req.validated.params.id));
 };

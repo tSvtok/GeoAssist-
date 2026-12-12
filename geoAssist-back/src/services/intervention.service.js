@@ -63,6 +63,14 @@ function list(user, { statut, secteur } = {}) {
     .sort({ creeLe: -1 });
 }
 
+/** Minimal map data for technicians: status and location, without client details or journal. */
+function listForTechnicianMap() {
+  return Intervention.find({})
+    .select('_id titre statut location')
+    .sort({ creeLe: -1 })
+    .lean();
+}
+
 /** Detail + journal. Allowed for the author client and the assigned technician only. */
 async function getDetail(user, id) {
   const intervention = await Intervention.findById(id).populate(DETAIL_POPULATE);
@@ -141,6 +149,7 @@ const TRANSITIONS = {
  */
 async function changerStatut(user, id, cibleApi) {
   const cible = STATUT_API_MAP[cibleApi];
+  if (!cible) throw AppError.badRequest(`Invalid status "${cibleApi}"`);
   const requis = TRANSITIONS[cible];
 
   const current = await Intervention.findById(id).select('technicien statut');
@@ -166,4 +175,4 @@ async function changerStatut(user, id, cibleApi) {
   return updated.populate(DETAIL_POPULATE);
 }
 
-module.exports = { create, list, getDetail, addNote, prendreEnCharge, changerStatut };
+module.exports = { create, list, listForTechnicianMap, getDetail, addNote, prendreEnCharge, changerStatut };

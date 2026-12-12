@@ -19,6 +19,8 @@ router.use(authenticate);
 router.get('/', validate(listInterventionsQuerySchema, 'query'), controller.list); // client or technician
 router.post('/', authorizeRoles(ROLES.CLIENT), validate(createInterventionSchema), controller.create);
 
+router.get('/carte', authorizeRoles(ROLES.TECHNICIEN), controller.carte);
+
 // static route: declared BEFORE '/:id', otherwise "proches" would be read as an id
 router.get('/proches', authorizeRoles(ROLES.TECHNICIEN), validate(prochesQuerySchema, 'query'), controller.proches);
 
